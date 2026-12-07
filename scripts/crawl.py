@@ -16,7 +16,7 @@ def main() -> None:
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    n = crawl(args.start_id, args.depth, Path("data/raw"), fetch_rule, args.delay)
+    n = crawl([args.start_id], args.depth, Path("data/raw"), fetch_rule, args.delay)
     log.info("Listo: %d normas nuevas", n)
 
 
