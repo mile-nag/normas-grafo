@@ -1,48 +1,40 @@
 from bs4 import BeautifulSoup
 
 
-def parsear_ficha(html: str) -> dict:
+def parse_rule(html: str) -> dict:
     soup = BeautifulSoup(html, "html.parser")
     return {
-        "titulo": soup.select_one("#rule-name").get_text(strip=True),
-        "campos": _parsear_campos(soup),
-        "relaciones": _parsear_relaciones(soup),
+        "title": soup.select_one("#rule-name").get_text(strip=True),
+        "fields": _parse_fields(soup),
+        "relations": _parse_relations(soup),
     }
 
 
-def _parsear_campos(soup) -> dict:
-    nombres = soup.select("span.field-name")
-    valores = soup.select("span.field-info")
-
-    campos = {}
-    for n, v in zip(nombres, valores):
-        clave = n.get_text(strip=True).rstrip(":")
-        valor = v.get_text(strip=True) or None
-        campos[clave] = valor
-    return campos
+def _parse_fields(soup) -> dict:
+    names = soup.select("span.field-name")
+    values = soup.select("span.field-info")
+    return {
+        n.get_text(strip=True).rstrip(":"): (v.get_text(strip=True) or None)
+        for n, v in zip(names, values)
+    }
 
 
-def _parsear_relaciones(soup) -> list[dict]:
-    titulo_seccion = soup.find(
-        "h5", string=lambda s: s and "Normas modificadas" in s
-    )
-    if titulo_seccion is None:
+def _parse_relations(soup) -> list[dict]:
+    section_title = soup.find("h5", string=lambda s: s and "Normas modificadas" in s)
+    if section_title is None:
+        return []
+    table = section_title.find_next("table")
+    if table is None:
         return []
 
-    tabla = titulo_seccion.find_next("table")
-    if tabla is None:
-        return []
-
-    relaciones = []
-    for fila in tabla.select("tr")[1:]:  # [1:] saltea el header
-        link = fila.find("a", class_="related-rule-link")
+    relations = []
+    for row in table.select("tr")[1:]:
+        link = row.find("a", class_="related-rule-link")
         if link is None:
             continue
-        tipo = fila.find("span").get_text(strip=True)
-        href = link["href"]
-        relaciones.append({
-            "tipo": tipo,
-            "destino": link.get_text(strip=True),
-            "destino_id": int(href.rsplit("/", 1)[1]),
+        relations.append({
+            "type": row.find("span").get_text(strip=True),
+            "target": link.get_text(strip=True),
+            "target_id": int(link["href"].rsplit("/", 1)[1]),
         })
-    return relaciones
+    return relations
