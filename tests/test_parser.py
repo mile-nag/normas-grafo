@@ -12,6 +12,10 @@ def rule_1434():
     html = (FIXTURES / "decreto_1434_2024.html").read_text(encoding="utf-8")
     return parse_rule(html)
 
+@pytest.fixture
+def rule_22():
+    html = (FIXTURES / "decreto_22_2020.html").read_text(encoding="utf-8")
+    return parse_rule(html)
 
 def test_title(rule_1434):
     assert rule_1434["title"] == "Decreto 1434/2024"
@@ -33,11 +37,32 @@ def test_relation_count(rule_1434):
 def test_first_relation(rule_1434):
     assert rule_1434["relations"][0] == {
         "type": "Complementa a",
-        "target": "Decreto 22/2020",
-        "target_id": 210132,
+        "other": "Decreto 22/2020",
+        "other_id": 210132,
+        "direction": "outgoing",
     }
 
 
 def test_target_ids(rule_1434):
-    ids = [r["target_id"] for r in rule_1434["relations"]]
+    ids = [r["other_id"] for r in rule_1434["relations"]]
     assert ids == [210132, 264322, 416909, 48284, 40975]
+
+
+def test_outgoing_22(rule_22):
+    out = [(r["type"], r["other_id"]) for r in rule_22["relations"] if r["direction"] == "outgoing"]
+    assert out == [("Complementa a", 172212), ("Complementa a", 48284)]
+
+
+def test_incoming_22(rule_22):
+    inc = [(r["type"], r["other_id"]) for r in rule_22["relations"] if r["direction"] == "incoming"]
+    assert inc == [
+        ("Modificada por", 264322),
+        ("Complementada por", 397997),
+        ("Modificada por", 416909),
+        ("Complementada por", 450460),
+        ("Complementada por", 496079),
+    ]
+
+
+def test_1434_has_no_incoming(rule_1434):
+    assert not any(r["direction"] == "incoming" for r in rule_1434["relations"])

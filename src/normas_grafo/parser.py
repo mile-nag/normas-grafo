@@ -19,13 +19,14 @@ def _parse_fields(soup) -> dict:
     }
 
 
-def _parse_relations(soup) -> list[dict]:
-    section_title = soup.find("h5", string=lambda s: s and "Normas modificadas" in s)
+def _parse_section(soup, title_text: str, direction: str) -> list[dict]:
+    section_title = soup.find("h5", string=lambda s: s and title_text in s)
     if section_title is None:
         return []
-    table = section_title.find_next("table")
-    if table is None:
-        return []
+
+    table = section_title.find_next_sibling()
+    if table is None or table.name != "table":
+        return []  # "No tiene": la sección no tiene tabla
 
     relations = []
     for row in table.select("tr")[1:]:
@@ -33,8 +34,17 @@ def _parse_relations(soup) -> list[dict]:
         if link is None:
             continue
         relations.append({
+            "direction": direction,
             "type": row.find("span").get_text(strip=True),
-            "target": link.get_text(strip=True),
-            "target_id": int(link["href"].rsplit("/", 1)[1]),
+            "other": link.get_text(strip=True),
+            "other_id": int(link["href"].rsplit("/", 1)[1]),
         })
     return relations
+
+
+def _parse_relations(soup) -> list[dict]:
+    return (
+        _parse_section(soup, "Normas modificadas", "outgoing")
+        + _parse_section(soup, "Normas que modifican", "incoming")
+    )
+
