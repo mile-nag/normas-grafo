@@ -11,16 +11,21 @@ log = logging.getLogger(__name__)
 
 
 def crawl(
-    start_id: int,
+    start_ids: list[int],
     max_depth: int,
     out_dir: Path,
     fetch: Callable[[int], str],
     delay: float = 2.0,
 ) -> int:
-    """Recorre las relaciones con BFS desde start_id. Devuelve cuántas normas bajó."""
+    """Recorre las relaciones con BFS desde varias semillas. Devuelve cuántas normas bajó.
+
+    Todas las semillas arrancan con distancia 0. Cada norma se baja una sola vez,
+    aunque se pueda alcanzar desde más de una semilla.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
-    queue = deque([(start_id, 0)])
-    seen = {start_id}
+    seeds = list(dict.fromkeys(start_ids))
+    queue = deque((seed, 0) for seed in seeds)
+    seen = set(seeds)
     downloaded = 0
 
     while queue:
