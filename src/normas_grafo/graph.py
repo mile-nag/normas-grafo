@@ -1,7 +1,10 @@
 TYPE_CATEGORIES = {
-    "Complementa a": "complementa", "Complementada por": "complementa",
-    "Modifica a": "modifica", "Modificada por": "modifica",
-    "Deroga a": "deroga", "Derogada por": "deroga",  # "Derogada por": supuesto, sin verificar
+    "Complementa a": "complementa",
+    "Complementada por": "complementa",
+    "Modifica a": "modifica",
+    "Modificada por": "modifica",
+    "Deroga a": "deroga",
+    "Derogada por": "deroga",  # "Derogada por": supuesto, sin verificar
 }
 
 
@@ -24,7 +27,9 @@ def build_tables(rules: list[dict]) -> tuple[list[dict], list[dict]]:
 
             category = TYPE_CATEGORIES.get(rel["type"], "otro")
             key = (source, target, category)
-            edges.setdefault(key, {"source": source, "target": target,
-                                   "category": category, "raw_type": rel["type"]})
+            edges.setdefault(
+                key,
+                {"source": source, "target": target, "category": category, "raw_type": rel["type"]},
+            )
 
     return list(nodes.values()), list(edges.values())

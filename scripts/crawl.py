@@ -5,6 +5,8 @@ from pathlib import Path
 from normas_grafo.crawler import crawl
 from normas_grafo.fetch import fetch_rule
 
+log = logging.getLogger(__name__)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Recorre relaciones de SINDMA con BFS.")
@@ -15,7 +17,7 @@ def main() -> None:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     n = crawl(args.start_id, args.depth, Path("data/raw"), fetch_rule, args.delay)
-    logging.info("Listo: %d normas nuevas", n)
+    log.info("Listo: %d normas nuevas", n)
 
 
 if __name__ == "__main__":

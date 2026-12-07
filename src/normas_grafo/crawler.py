@@ -2,8 +2,8 @@ import json
 import logging
 import time
 from collections import deque
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from normas_grafo.parser import parse_rule
 

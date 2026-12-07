@@ -29,8 +29,12 @@ def main() -> None:
 
     g = nx.DiGraph()
     for n in nodes:
-        g.add_node(n["id"], label=n["title"], title=f"ID {n['id']}",
-                   color="#2ca02c" if n["downloaded"] else "#cccccc")
+        g.add_node(
+            n["id"],
+            label=n["title"],
+            title=f"ID {n['id']}",
+            color="#2ca02c" if n["downloaded"] else "#cccccc",
+        )
     for e in edges:
         g.add_edge(e["source"], e["target"], title=e["raw_type"], color=COLORS[e["category"]])
 

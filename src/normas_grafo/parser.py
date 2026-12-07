@@ -33,18 +33,18 @@ def _parse_section(soup, title_text: str, direction: str) -> list[dict]:
         link = row.find("a", class_="related-rule-link")
         if link is None:
             continue
-        relations.append({
-            "direction": direction,
-            "type": row.find("span").get_text(strip=True),
-            "other": link.get_text(strip=True),
-            "other_id": int(link["href"].rsplit("/", 1)[1]),
-        })
+        relations.append(
+            {
+                "direction": direction,
+                "type": row.find("span").get_text(strip=True),
+                "other": link.get_text(strip=True),
+                "other_id": int(link["href"].rsplit("/", 1)[1]),
+            }
+        )
     return relations
 
 
 def _parse_relations(soup) -> list[dict]:
-    return (
-        _parse_section(soup, "Normas modificadas", "outgoing")
-        + _parse_section(soup, "Normas que modifican", "incoming")
+    return _parse_section(soup, "Normas modificadas", "outgoing") + _parse_section(
+        soup, "Normas que modifican", "incoming"
     )
-

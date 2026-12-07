@@ -1,9 +1,17 @@
 from normas_grafo.graph import build_tables
 
-RULE_A = {"id": 1, "title": "A", "relations": [
-    {"direction": "outgoing", "type": "Complementa a", "other": "B", "other_id": 2}]}
-RULE_B = {"id": 2, "title": "B", "relations": [
-    {"direction": "incoming", "type": "Complementada por", "other": "A", "other_id": 1}]}
+RULE_A = {
+    "id": 1,
+    "title": "A",
+    "relations": [{"direction": "outgoing", "type": "Complementa a", "other": "B", "other_id": 2}],
+}
+RULE_B = {
+    "id": 2,
+    "title": "B",
+    "relations": [
+        {"direction": "incoming", "type": "Complementada por", "other": "A", "other_id": 1}
+    ],
+}
 
 
 def test_same_relation_from_both_sides_is_one_edge():

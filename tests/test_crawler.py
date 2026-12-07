@@ -12,6 +12,7 @@ def make_fake_fetch(calls: list):
         if rule_id == 210132:
             return HTML_22
         return f'<h1 id="rule-name">Norma {rule_id}</h1>'
+
     return fake_fetch
 
 

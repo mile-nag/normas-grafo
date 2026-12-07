@@ -12,10 +12,12 @@ def rule_1434():
     html = (FIXTURES / "decreto_1434_2024.html").read_text(encoding="utf-8")
     return parse_rule(html)
 
+
 @pytest.fixture
 def rule_22():
     html = (FIXTURES / "decreto_22_2020.html").read_text(encoding="utf-8")
     return parse_rule(html)
+
 
 def test_title(rule_1434):
     assert rule_1434["title"] == "Decreto 1434/2024"
