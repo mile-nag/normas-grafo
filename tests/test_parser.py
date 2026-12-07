@@ -66,3 +66,18 @@ def test_incoming_22(rule_22):
 
 def test_1434_has_no_incoming(rule_1434):
     assert not any(r["direction"] == "incoming" for r in rule_1434["relations"])
+
+
+@pytest.fixture
+def rule_703():
+    html = (FIXTURES / "decreto_703_2020.html").read_text(encoding="utf-8")
+    return parse_rule(html)
+
+
+def test_703_derogates_2704(rule_703):
+    assert {
+        "direction": "outgoing",
+        "type": "Deroga a",
+        "other": "Decreto 2704/2005",
+        "other_id": 44408,
+    } in rule_703["relations"]
