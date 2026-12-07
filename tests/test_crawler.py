@@ -46,6 +46,17 @@ def test_two_seeds_download_each_rule_once(tmp_path):
     assert crawl([ID_22, ID_1434], 1, tmp_path, make_fake_fetch(calls), delay=0) == 9
     assert calls[:2] == [ID_22, ID_1434]
     assert len(calls) == len(set(calls))
+    assert set(calls) == {
+        210132,
+        450460,
+        172212,
+        48284,
+        264322,
+        397997,
+        416909,
+        496079,
+        40975,
+    }
 
 
 def test_all_seeds_start_at_depth_0(tmp_path):
