@@ -1,14 +1,16 @@
+BIN := $(if $(wildcard .venv/bin),.venv/bin/,)
+
 .PHONY: check lint format test
 
 check: lint test
 
 lint:
-	ruff check .
-	ruff format --check .
+	$(BIN)ruff check .
+	$(BIN)ruff format --check .
 
 format:
-	ruff format .
-	ruff check --fix .
+	$(BIN)ruff format .
+	$(BIN)ruff check --fix .
 
 test:
-	pytest
+	$(BIN)pytest

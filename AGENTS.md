@@ -12,7 +12,9 @@ Grafo de relaciones entre normas de la Provincia de Buenos Aires, a partir de la
 ## Comandos
 - Instalar: `pip install -e .`
 - Tests: `pytest`
-- Verificar todo: `make check` (tiene que dar verde antes de cada commit)
+- Verificar todo: `make check` (tiene que dar verde antes de cada commit; pre-commit lo corre solo)
+- Formatear: `make format`
+- No saltees el hook con `git commit --no-verify`.
 
 ## Reglas
 - Código (funciones, variables, claves JSON) en inglés. README, docstrings y commits en castellano.
