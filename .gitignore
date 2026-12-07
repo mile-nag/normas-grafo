@@ -1,0 +1,19 @@
+# datos y salidas
+data/
+*.parquet
+
+# entorno
+.venv/
+.env
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# editor / SO
+.vscode/
+.DS_Store
