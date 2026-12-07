@@ -1,6 +1,7 @@
 # datos y salidas
 data/
 *.parquet
+lib/
 
 # entorno
 .venv/
