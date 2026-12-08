@@ -83,3 +83,59 @@ def test_703_derogates_2704(rule_703):
         "other": "Decreto 2704/2005",
         "other_id": 44408,
     } in rule_703["relations"]
+
+
+@pytest.fixture
+def rule_5694():
+    html = (FIXTURES / "ley_5694_1952.html").read_text(encoding="utf-8")
+    return parse_rule(html)
+
+
+def related_ids(rule: dict) -> list[int]:
+    return [r["other_id"] for r in rule["relations"] if r["direction"] == "related"]
+
+
+def test_5694_has_three_related(rule_5694):
+    # Ley 5873, Decreto 1976/1953 y Ley 5324
+    assert related_ids(rule_5694) == [9385, 161878, 9863]
+
+
+def test_5694_related_shape(rule_5694):
+    assert {
+        "direction": "related",
+        "type": "Relacionada con",
+        "other": "Ley 5324",
+        "other_id": 9863,
+    } in rule_5694["relations"]
+
+
+@pytest.mark.parametrize(
+    "fixture", ["decreto_22_2020.html", "decreto_1434_2024.html", "decreto_703_2020.html"]
+)
+def test_no_related_where_there_are_none(fixture):
+    rule = parse_rule((FIXTURES / fixture).read_text(encoding="utf-8"))
+    assert related_ids(rule) == []
+
+
+# Sección vacía copiada de decreto_1434_2024.html (solo cambia el encabezado),
+# seguida de una sección con filas copiada del mismo fixture.
+HTML_EMPTY_RELATED = (
+    '<h1 class="card-title" id="rule-name">Decreto 1434/2024</h1>'
+    '<div class="rule-section"><h5 class="section-title">Normas relacionadas con Decreto 1434/2024'
+    "</h5><em>Ninguna.</em></div>"
+    '<div class="rule-section"><h5 class="section-title">Normas modificadas y/o complementadas por '
+    " Decreto 1434/2024</h5><table><thead><tr><th>Norma</th><th>Fecha de publicación</th>"
+    "<th>Resumen</th></tr></thead><tbody><tr><td><span>Complementa a </span>"
+    '<a class="related-rule-link" href="/ar-b/decreto/2020/22/210132">Decreto 22/2020</a>'
+    "<span> </span></td><td>20/01/2020</td><td>Aprueba, a partir del día 11 de diciembre de 2019,"
+    " la Estructura Orgánico Funcional del Ministerio de Hacienda y Finanzas. Ratifica la"
+    " Estructura Orgánico Funcional del Tribunal Fiscal de Apelación, Aprobada por Dec. 2916/04 y"
+    " modificatorios. Deroga el Decreto 171/2018 (Suprime Unidades Organizativas-Limita y"
+    " Ratifica Designaciones-Vigencia).</td></tr></tbody></table></div>"
+)
+
+
+def test_empty_related_section_adds_nothing():
+    rule = parse_rule(HTML_EMPTY_RELATED)
+    assert related_ids(rule) == []
+    assert [(r["direction"], r["other_id"]) for r in rule["relations"]] == [("outgoing", 210132)]
