@@ -8,16 +8,15 @@ Mapa de cómo se relacionan las normas de la Provincia de Buenos Aires: qué dec
 Para saber si una norma sigue vigente, o cómo llegó a ser lo que es, hay que seguir a mano una cadena de modificaciones, complementos y derogaciones. SINDMA tiene esas relaciones cargadas en cada ficha, pero dispersas. Este proyecto las junta en un grafo que se puede recorrer y dibujar.
 
 ## Qué hace hoy
-- **Parser:** lee la ficha de una norma en SINDMA y extrae título, fechas y relaciones en los dos sentidos (las que salen y las que entran).
-- **Crawler:** recorre las relaciones en anchura (BFS) desde una o más normas de inicio, con pausa entre pedidos y retomable si se corta.
-- **Grafo:** arma nodos y aristas sin duplicados, normaliza los tipos (modifica, complementa, deroga) y genera una vista HTML rápida.
+- **Parser:** lee la ficha de una norma en SINDMA y extrae título, fechas y relaciones en los dos sentidos (las que salen y las que entran), además de las normas relacionadas, que no tienen sentido.
+- **Crawler:** recorre las relaciones en anchura (BFS) desde una o más normas de inicio, con pausa entre pedidos y retomable si se corta. No sigue las normas relacionadas, porque agrandan mucho el grafo.
+- **Grafo:** arma nodos y aristas sin duplicados, normaliza los tipos (modifica, complementa, deroga, relacionada) y genera una vista HTML rápida.
 
 ![Grafo del decreto 22/2020](docs/img/grafo.png)
 
 ## Hacia dónde va
 - **Este repo como fuente de datos:** un `graph.json` versionado y validado con JSON Schema, publicado automáticamente por CI.
 - **Un visor aparte**, en otro repositorio, con Cytoscape.js, que consume ese JSON.
-- Más tipos de relación ("Normas relacionadas con") y más semillas.
 - Cruce con SAIJ para contrastar la vigencia.
 
 ## Cómo está construido: un arnés para agentes
