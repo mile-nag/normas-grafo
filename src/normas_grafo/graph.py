@@ -5,6 +5,7 @@ TYPE_CATEGORIES = {
     "Modificada por": "modifica",
     "Deroga a": "deroga",
     "Derogada por": "deroga",  # "Derogada por": supuesto, sin verificar
+    "Relacionada con": "relacionada",
 }
 
 
@@ -20,7 +21,10 @@ def build_tables(rules: list[dict]) -> tuple[list[dict], list[dict]]:
             other_id = rel["other_id"]
             nodes.setdefault(other_id, {"id": other_id, "title": rel["other"], "downloaded": False})
 
-            if rel["direction"] == "outgoing":
+            if rel["direction"] == "related":
+                # sin sentido: orden fijo para que las dos fichas den la misma arista
+                source, target = sorted((rule["id"], other_id))
+            elif rel["direction"] == "outgoing":
                 source, target = rule["id"], other_id
             else:
                 source, target = other_id, rule["id"]
