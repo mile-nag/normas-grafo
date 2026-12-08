@@ -19,8 +19,21 @@ def _parse_fields(soup) -> dict:
     }
 
 
-def _parse_section(soup, title_text: str, direction: str) -> list[dict]:
-    section_title = soup.find("h5", string=lambda s: s and title_text in s)
+def _parse_section(
+    soup, title_text: str, direction: str, rel_type: str | None = None, prefix: bool = False
+) -> list[dict]:
+    """Lee las filas de la tabla que sigue al encabezado de una sección de relaciones.
+
+    Si rel_type viene, se usa como tipo de todas las filas (la tabla no tiene columna
+    de tipo). Con prefix=True, el encabezado tiene que empezar con title_text.
+    """
+
+    def matches(text):
+        if not text:
+            return False
+        return text.startswith(title_text) if prefix else title_text in text
+
+    section_title = soup.find("h5", string=matches)
     if section_title is None:
         return []
 
@@ -36,7 +49,7 @@ def _parse_section(soup, title_text: str, direction: str) -> list[dict]:
         relations.append(
             {
                 "direction": direction,
-                "type": row.find("span").get_text(strip=True),
+                "type": rel_type or row.find("span").get_text(strip=True),
                 "other": link.get_text(strip=True),
                 "other_id": int(link["href"].rsplit("/", 1)[1]),
             }
@@ -45,6 +58,10 @@ def _parse_section(soup, title_text: str, direction: str) -> list[dict]:
 
 
 def _parse_relations(soup) -> list[dict]:
-    return _parse_section(soup, "Normas modificadas", "outgoing") + _parse_section(
-        soup, "Normas que modifican", "incoming"
+    return (
+        _parse_section(soup, "Normas modificadas", "outgoing")
+        + _parse_section(soup, "Normas que modifican", "incoming")
+        + _parse_section(
+            soup, "Normas relacionadas con", "related", rel_type="Relacionada con", prefix=True
+        )
     )

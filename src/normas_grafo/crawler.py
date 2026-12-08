@@ -50,6 +50,8 @@ def crawl(
 
         if depth < max_depth:
             for rel in rule["relations"]:
+                if rel["direction"] == "related":
+                    continue  # las "relacionadas" agrandan mucho el grafo: no se siguen
                 other_id = rel["other_id"]
                 if other_id not in seen:
                     seen.add(other_id)

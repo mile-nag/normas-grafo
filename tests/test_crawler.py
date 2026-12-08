@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from normas_grafo.crawler import crawl
@@ -69,3 +70,24 @@ def test_duplicate_seed_is_fetched_once(tmp_path):
     calls = []
     assert crawl([ID_22, ID_22], 0, tmp_path, make_fake_fetch(calls), delay=0) == 1
     assert calls == [ID_22]
+
+
+def test_does_not_follow_related(tmp_path):
+    seed = {
+        "id": 9558,
+        "title": "Ley 5694",
+        "fields": {},
+        "relations": [
+            {
+                "direction": "related",
+                "type": "Relacionada con",
+                "other": "Ley 5324",
+                "other_id": 9863,
+            },
+            {"direction": "outgoing", "type": "Modifica a", "other": "Norma X", "other_id": 1},
+        ],
+    }
+    (tmp_path / "9558.json").write_text(json.dumps(seed), encoding="utf-8")
+    calls = []
+    assert crawl([9558], 1, tmp_path, make_fake_fetch(calls), delay=0) == 1
+    assert calls == [1]
